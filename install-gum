@@ -1,0 +1,39 @@
+#!/usr/bin/env bash
+# Make gum available, fast, with no package manager set up yet.
+#
+#   install-gum            install into ~/.local/bin if gum is missing
+#   install-gum --print    print the path of a usable gum (installs if needed)
+#
+# Order: an existing gum, then Homebrew, then the release binary from GitHub
+# (no root, ~10 MB). A fresh machine running the dotfiles bootstrap takes the
+# last path, which is why this exists: the very first screen is already gum.
+set -euo pipefail
+
+if command -v gum > /dev/null 2>&1; then
+    [ "${1:-}" = "--print" ] && command -v gum
+    exit 0
+fi
+if command -v brew > /dev/null 2>&1 && brew install gum > /dev/null 2>&1; then
+    [ "${1:-}" = "--print" ] && command -v gum
+    exit 0
+fi
+
+case "$(uname -m)" in
+    x86_64) arch=x86_64 ;;
+    aarch64|arm64) arch=arm64 ;;
+    *) echo "install-gum: unsupported architecture $(uname -m)" >&2; exit 1 ;;
+esac
+os=$(uname -s)   # Linux / Darwin, as used in release asset names
+
+url=$(curl -fsSL https://api.github.com/repos/charmbracelet/gum/releases/latest \
+    | grep -oE "\"browser_download_url\": *\"[^\"]*gum_[0-9.]+_${os}_${arch}\\.tar\\.gz\"" \
+    | head -1 | cut -d'"' -f4)
+[ -n "$url" ] || { echo "install-gum: no release asset for ${os}_${arch}" >&2; exit 1; }
+
+tmp=$(mktemp -d)
+trap 'rm -rf "$tmp"' EXIT
+curl -fsSL "$url" | tar -xz -C "$tmp"
+mkdir -p "$HOME/.local/bin"
+install -m 0755 "$(find "$tmp" -type f -name gum | head -1)" "$HOME/.local/bin/gum"
+[ "${1:-}" = "--print" ] && echo "$HOME/.local/bin/gum"
+exit 0
