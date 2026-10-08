@@ -207,6 +207,7 @@ ui_choose() {
 }
 
 # ui_pick <header> <result-array> <tag> <label> <on|off> ...
+# (Internals are _ck_-prefixed so no caller's result-array name can collide.)
 # Multi-select. Stores the chosen tags in <result-array>; returns 1 if the
 # user cancelled (Esc / Ctrl-C). Items start ticked when <on>. Without a
 # terminal, the <on> items are the answer, so scripts stay unattended-safe.
@@ -214,9 +215,9 @@ ui_pick() {
     local header=$1
     local -n _ck_out=$2
     shift 2
-    local tags=() labels=() states=()
+    local _ck_tags=() _ck_labels=() _ck_states=()
     while [ $# -ge 3 ]; do
-        tags+=("$1") labels+=("$2") states+=("$3")
+        _ck_tags+=("$1") _ck_labels+=("$2") _ck_states+=("$3")
         shift 3
     done
     _ck_out=()
@@ -224,35 +225,35 @@ ui_pick() {
     local i
     if ck_interactive; then
         # Show "tag  label", aligned; map the picked lines back to tags.
-        local width=0 lines=() selected=() picked
-        for i in "${!tags[@]}"; do
-            [ ${#tags[$i]} -gt "$width" ] && width=${#tags[$i]}
+        local _ck_width=0 _ck_lines=() _ck_selected=() _ck_picked
+        for i in "${!_ck_tags[@]}"; do
+            [ ${#_ck_tags[$i]} -gt "$_ck_width" ] && _ck_width=${#_ck_tags[$i]}
         done
-        for i in "${!tags[@]}"; do
-            if [ -n "${labels[$i]}" ]; then
-                lines+=("$(printf "%-${width}s  %s" "${tags[$i]}" "${labels[$i]}")")
+        for i in "${!_ck_tags[@]}"; do
+            if [ -n "${_ck_labels[$i]}" ]; then
+                _ck_lines+=("$(printf "%-${_ck_width}s  %s" "${_ck_tags[$i]}" "${_ck_labels[$i]}")")
             else
-                lines+=("${tags[$i]}")
+                _ck_lines+=("${_ck_tags[$i]}")
             fi
-            [ "${states[$i]}" = on ] && selected+=("${lines[$i]}")
+            [ "${_ck_states[$i]}" = on ] && _ck_selected+=("${_ck_lines[$i]}")
         done
-        local sel_arg
-        sel_arg=$(IFS=,; echo "${selected[*]}")
-        picked=$(gum choose --no-limit --height 20 \
-            --header "$header  (space: toggle · a: all · enter: confirm)" \
-            --selected "$sel_arg" "${lines[@]}") || return 1
-        local line
-        while IFS= read -r line; do
-            [ -z "$line" ] && continue
-            for i in "${!lines[@]}"; do
-                [ "${lines[$i]}" = "$line" ] && _ck_out+=("${tags[$i]}")
+        local _ck_sel_arg
+        _ck_sel_arg=$(IFS=,; echo "${_ck_selected[*]}")
+        _ck_picked=$(gum choose --no-limit --height 20 \
+            --header "$header" \
+            --selected "$_ck_sel_arg" "${_ck_lines[@]}") || return 1
+        local _ck_line
+        while IFS= read -r _ck_line; do
+            [ -z "$_ck_line" ] && continue
+            for i in "${!_ck_lines[@]}"; do
+                [ "${_ck_lines[$i]}" = "$_ck_line" ] && _ck_out+=("${_ck_tags[$i]}")
             done
-        done <<< "$picked"
+        done <<< "$_ck_picked"
         return 0
     fi
 
-    for i in "${!tags[@]}"; do
-        [ "${states[$i]}" = on ] && _ck_out+=("${tags[$i]}")
+    for i in "${!_ck_tags[@]}"; do
+        [ "${_ck_states[$i]}" = on ] && _ck_out+=("${_ck_tags[$i]}")
     done
     return 0
 }
