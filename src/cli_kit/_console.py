@@ -99,6 +99,8 @@ class KitConsole(Console):
     ) -> None:
         stream = kwargs.get("file") or (sys.stderr if kwargs.get("stderr") else sys.stdout)
         terminal = _is_terminal(stream)
+        # Set before Rich's own __init__, which already asks `is_terminal`.
+        self._follow_output = terminal and "force_terminal" not in kwargs
         if "force_terminal" not in kwargs:
             kwargs["force_terminal"] = wants_colour(stream)
             if kwargs["force_terminal"] and not terminal:  # FORCE_COLOR
@@ -111,6 +113,15 @@ class KitConsole(Console):
         self.bounded = terminal or "width" in kwargs
         #: Spinners and moving bars, never in a pipe even under FORCE_COLOR.
         self.animated = terminal and self.is_terminal
+
+    @property
+    def is_terminal(self) -> bool:
+        """False too while a terminal's output is redirected, `redirect_stdout` say.
+
+        Rich asks before it draws each frame of a spinner. The answer it was
+        forced to, here or by FORCE_COLOR, would send the frames to the redirect.
+        """
+        return super().is_terminal and (not self._follow_output or _is_terminal(self.file))
 
     def print(self, *objects: Any, crop: bool | None = None, **kwargs: Any) -> None:
         super().print(*objects, crop=self.bounded if crop is None else crop, **kwargs)
