@@ -42,7 +42,9 @@ screens match, and start-up time is the same. Only `terminal.py` changes;
 What changes on screen: the info and error marks become `→` and `✗`, a value a table
 lacks shows as `-` instead of a long dash, tables open
 with one blank line instead of two, a table too wide for the window hides whole
-columns and names them, and a pipe gets every column in full.
+columns and names them, a table with a caption no longer stretches to the
+caption's width, spinners use cli-kit's frames, `NO_COLOR` in a terminal also
+removes bold, and a pipe gets every column in full.
 
 Keep building the console in `cli.py`, as now, and not in a module that
 `warm.py` preloads: colour is decided once, when the console is made.

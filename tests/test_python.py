@@ -158,6 +158,30 @@ def test_a_spinner_shows_on_a_terminal_and_leaves_nothing():
     assert on_terminal(script(body), env={"CK_PLAIN": "1"}).raw == "end\r\n"
 
 
+@pytest.mark.parametrize("env", [{}, {"FORCE_COLOR": "1"}], ids=["default", "force-colour"])
+def test_redirected_output_holds_no_frames_of_a_running_spinner(env):
+    body = """
+import io, time
+from contextlib import redirect_stdout
+
+def captured():
+    with redirect_stdout(io.StringIO()) as output:
+        print('result line')
+        time.sleep(0.5)
+    return output.getvalue()
+
+with working(console, 'Fitting'):
+    time.sleep(0.2)
+    spinner = captured()
+stages = run_stages(console, [('Scoring', lambda: time.sleep(0.2)), ('Saving', captured)])
+print([spinner, stages[1]])
+"""
+    terminal = on_terminal(script(body), env=env)
+    assert terminal.text == "['result line\\n', 'result line\\n']"
+    # Both were moving on the terminal until the output was redirected.
+    assert "Fitting" in terminal.raw and "Scoring" in terminal.raw
+
+
 def test_an_app_keeps_its_brand_over_the_user_settings():
     body = "console = make_console(app='app', accent='#00ff87', styles={'muted': '#9295a5'})\n" \
            "header(console, 'Title', 'quiet')"
