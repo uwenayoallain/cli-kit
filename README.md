@@ -67,9 +67,12 @@ pipe there is no edge, so every column prints in full.
 `styles={...}` for any style, `kinds={...}` for its own messages. The spacing
 and rules stay the same.
 
-To add it to a project: `uv add git+ssh://git@github.com/uwenayoallain/cli-kit`.
-Where there is no key for this private repository, such as a Docker build or
-another repository's CI, build a wheel with `uv build --wheel` and commit that.
+To add it to a project: `uv add git+https://github.com/uwenayoallain/cli-kit`.
+Where git is not installed, such as a slim Docker image, name a commit instead:
+
+```bash
+uv add "cli-kit @ https://github.com/uwenayoallain/cli-kit/archive/<commit>.tar.gz"
+```
 
 ## Settings
 
@@ -98,3 +101,7 @@ A tool in another repository keeps a copy: `./generate path/to/theme.ts` updates
 it, and `./generate --check path/to/theme.ts` fails if it has drifted.
 
 [docs/moving-fplai.md](docs/moving-fplai.md) has the steps to move `fplai` over.
+
+## Licence
+
+[MIT](LICENSE). The colours are [Catppuccin](https://catppuccin.com), also MIT.
