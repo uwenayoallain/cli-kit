@@ -4,13 +4,14 @@ Tried on a copy of `fplai`: its own terminal tests pass, the 80 and 60 column
 screens match, and start-up time is the same. Only `terminal.py` changes;
 `cli.py` keeps its imports.
 
-1. **Add the package.** The Docker image and the GitHub workflow run
-   `uv sync --frozen` with no key for this private repository, so use a wheel:
+1. **Add the package** from a commit's archive, because the Docker image has no
+   git. `uv.lock` pins it, and the `Dockerfile` and workflow stay as they are.
 
-       cd ~/projects/personal/cli-kit && uv build --wheel -o ~/projects/personal/fpl/vendor
-       cd ~/projects/personal/fpl && uv add ./vendor/cli_kit-0.1.0-py3-none-any.whl
+       cd ~/projects/personal/fpl
+       commit=$(git ls-remote https://github.com/uwenayoallain/cli-kit main | cut -f1)
+       uv add "cli-kit @ https://github.com/uwenayoallain/cli-kit/archive/$commit.tar.gz"
 
-   In the `Dockerfile`, add `COPY vendor ./vendor` before the first `uv sync`.
+   Run the last two lines again to take a newer version.
 
 2. **Replace `src/fplai/terminal.py`** with the brand and nothing else:
 
