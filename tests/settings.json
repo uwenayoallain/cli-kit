@@ -1,0 +1,25 @@
+{
+  "about": "When output is coloured. ui.sh, cli_kit and any other copy must agree on every row.",
+  "cases": [
+    { "env": {}, "terminal": true, "colour": true },
+    { "env": {}, "terminal": false, "colour": false },
+    { "env": { "NO_COLOR": "1" }, "terminal": true, "colour": false },
+    { "env": { "NO_COLOR": "" }, "terminal": true, "colour": true },
+    { "env": { "CK_PLAIN": "1" }, "terminal": true, "colour": false },
+    { "env": { "TERM": "dumb" }, "terminal": true, "colour": false },
+    { "env": { "FORCE_COLOR": "1" }, "terminal": false, "colour": true },
+    { "env": { "FORCE_COLOR": "0" }, "terminal": false, "colour": false },
+    { "env": { "FORCE_COLOR": "1", "NO_COLOR": "1" }, "terminal": true, "colour": false },
+    { "env": { "FORCE_COLOR": "1", "CK_PLAIN": "1" }, "terminal": false, "colour": false }
+  ],
+  "accents": [
+    { "env": {}, "accent": "#cba6f7" },
+    { "env": { "CK_FLAVOR": "frappe" }, "accent": "#ca9ee6" },
+    { "env": { "CK_FLAVOR": "frappé" }, "accent": "#ca9ee6" },
+    { "env": { "CK_FLAVOR": "latte" }, "accent": "#8839ef" },
+    { "env": { "CK_FLAVOR": "unknown" }, "accent": "#cba6f7" },
+    { "env": { "CK_ACCENT": "#89b4fa" }, "accent": "#89b4fa" },
+    { "env": { "CK_ACCENT": "blue" }, "accent": "#cba6f7" },
+    { "env": { "CK_ACCENT": "" }, "accent": "#cba6f7" }
+  ]
+}

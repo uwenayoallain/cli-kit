@@ -1,0 +1,37 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      # Pinned to a commit: a tag can be moved to other code, a commit cannot.
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+
+      # Without gum the picker tests would be skipped. This also tests the installer.
+      - run: ./install-gum && echo "$HOME/.local/bin" >> "$GITHUB_PATH"
+
+      - name: Tests, with shellcheck and the generated files
+        run: uv run --locked pytest
+
+      - name: The oldest supported Python and Rich
+        run: >
+          uv run --isolated --no-project --python 3.11 --with-editable .
+          --with rich==13.7.0 --with pandas --with pytest --with pytest-xdist --with pyte
+          pytest tests/test_python.py

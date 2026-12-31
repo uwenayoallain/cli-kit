@@ -1,40 +1,53 @@
 #!/usr/bin/env bash
 # Tour of cli-kit. Run it in a real terminal: ./demo   (CK_FLAVOR=frappe ./demo for Frappé)
+#
+#   ./demo           everything, with the prompts
+#   ./demo --still   only the parts that print, for a screenshot
 set -euo pipefail
 . "$(dirname "$(readlink -f "$0")")/ui.sh"
 
 started=$(date +%s)
 CK_STEPS=4
+[ "${1:-}" != --still ] || CK_STEPS=3
 
-ui_banner "cli-kit demo" "gum + Catppuccin ${CK_FLAVOR}, one look for every script" \
-    "Host" "$(hostname) · $(nproc) CPUs" \
-    "gum" "$(gum --version 2>/dev/null || echo 'not installed: plain fallback')"
+ui_banner "cli-kit demo" "Catppuccin ${CK_FLAVOR}, one look for every script" \
+    "Host" "$(uname -s) · $(nproc) CPUs" \
+    "gum" "$(gum --version 2>/dev/null || echo 'not installed: typed prompts')"
 
 ui_step "Status lines"
 ui_info "Something is happening"
 ui_ok "Something worked"
 ui_warn "Something needs your attention later"
 ui_dry "sudo apt-get install foo   (dry run)"
-ui_note "A quiet aside"
+ui_status "$CK_C_ACCENT" ▲ "A script's own kind of line"
+ui_kv "Memory" "$(ui_meter 62)  62%" "Disk" "$(ui_meter 91)  91%"
 
 ui_step "Work behind a spinner"
-ui_spin "Pretend to install packages" sleep 2
-ui_spin "A step that fails shows its output" bash -c 'echo "E: unable to locate package nope"; exit 100' || true
+ui_spin "Pretend to install packages" sleep 1
+missing() { echo "E: unable to locate package nope"; return 100; }
+ui_spin "A step that fails shows its output" missing || true
 
 ui_step "Tables"
-printf 'Service,Slice,Memory cap\nfleet-report-daily,background,3%% of RAM\ndedupe,background,12%% of RAM\ncontainers,containers.slice,65%% of RAM\n' | ui_table
+ui_table << 'CSV'
+Service,Slice,Memory cap
+fleet-report-daily,background,3% of RAM
+dedupe,background,"12% of RAM, then swap"
+containers,containers.slice,65% of RAM
+CSV
 
-ui_step "Interaction"
-if ui_confirm "Try the pickers?"; then
-    picked=()
-    ui_pick "What should this machine get?" picked \
-        core "Shell and CLI tools" on \
-        dev "Docker, SDKs, AI CLIs" on \
-        desktop "Browsers and GUI apps" on \
-        optional "NVIDIA, ZFS" off || ui_warn "Cancelled"
-    ui_kv "Picked" "${picked[*]:-nothing}"
-    name=$(ui_input "Name this machine" "$(hostname)")
-    ui_kv "Name" "$name"
+if [ "${1:-}" != --still ]; then
+    ui_step "Interaction"
+    if ui_confirm "Try the pickers?"; then
+        picked=()
+        ui_pick "What should this machine get?" picked \
+            core "Shell, build tools, CLI utilities" on \
+            dev "Docker, SDKs, AI CLIs" on \
+            desktop "Browsers and GUI apps" on \
+            optional "NVIDIA, ZFS" off || ui_warn "Cancelled"
+        ui_kv "Picked" "${picked[*]:-nothing}"
+        name=$(ui_input "Name this machine" "$(uname -n)") || name=''
+        ui_kv "Name" "${name:-unnamed}"
+    fi
 fi
 
 ui_summary "$started"

@@ -27,8 +27,8 @@ os=$(uname -s)   # Linux / Darwin, as used in release asset names
 
 url=$(curl -fsSL https://api.github.com/repos/charmbracelet/gum/releases/latest \
     | grep -oE "\"browser_download_url\": *\"[^\"]*gum_[0-9.]+_${os}_${arch}\\.tar\\.gz\"" \
-    | head -1 | cut -d'"' -f4)
-[ -n "$url" ] || { echo "install-gum: no release asset for ${os}_${arch}" >&2; exit 1; }
+    | head -1 | cut -d'"' -f4) || url=''   # so the message below is reached
+[ -n "$url" ] || { echo "install-gum: no gum release found for ${os}_${arch}, or GitHub cannot be reached" >&2; exit 1; }
 
 tmp=$(mktemp -d)
 trap 'rm -rf "$tmp"' EXIT
