@@ -8,7 +8,7 @@ screens match, and start-up time is the same. Only `terminal.py` changes;
    git. `uv.lock` pins it, and the `Dockerfile` and workflow stay as they are.
 
        cd ~/projects/personal/fpl
-       commit=$(git -C ~/projects/personal/cli-kit rev-parse origin/main)
+       commit=$(git ls-remote https://github.com/uwenayoallain/cli-kit main | cut -f1)
        uv add "cli-kit @ https://github.com/uwenayoallain/cli-kit/archive/$commit.tar.gz"
 
    Run the last two lines again to take a newer version.
